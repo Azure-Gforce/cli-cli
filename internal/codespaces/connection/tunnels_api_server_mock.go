@@ -35,7 +35,7 @@ func NewMockHttpClient() (*http.Client, error) {
 	hostURL := strings.Replace(relayServer.URL(), "http://", "ws://", 1)
 	mockServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var response []byte
-		if r.URL.Path == "/api/v1/tunnels/tunnel-id" {
+		if r.URL.Path == "/tunnels/tunnel-id" {
 			tunnel := &tunnels.Tunnel{
 				AccessTokens: map[tunnels.TunnelAccessScope]string{
 					tunnels.TunnelAccessScopeConnect: accessToken,
@@ -54,7 +54,7 @@ func NewMockHttpClient() (*http.Client, error) {
 			if err != nil {
 				log.Fatalf("json.Marshal returned an error: %v", err)
 			}
-		} else if strings.HasPrefix(r.URL.Path, "/api/v1/tunnels/tunnel-id/ports") {
+		} else if strings.HasPrefix(r.URL.Path, "/tunnels/tunnel-id/ports") {
 			// Use regex to check if the path ends with a number
 			match, err := regexp.MatchString(`\/\d+$`, r.URL.Path)
 			if err != nil {
@@ -81,15 +81,17 @@ func NewMockHttpClient() (*http.Client, error) {
 				}
 			} else {
 				// If the path doesn't end with a number and we aren't making a POST request, return an array of ports
-				tunnelPorts := []tunnels.TunnelPort{
-					{
-						AccessControl: &tunnels.TunnelAccessControl{
-							Entries: []tunnels.TunnelAccessControlEntry{},
+				tunnelPortListResponse := tunnels.TunnelPortListResponse{
+					Value: []tunnels.TunnelPort{
+						{
+							AccessControl: &tunnels.TunnelAccessControl{
+								Entries: []tunnels.TunnelAccessControlEntry{},
+							},
 						},
 					},
 				}
 
-				response, err = json.Marshal(tunnelPorts)
+				response, err = json.Marshal(tunnelPortListResponse)
 				if err != nil {
 					log.Fatalf("json.Marshal returned an error: %v", err)
 				}
